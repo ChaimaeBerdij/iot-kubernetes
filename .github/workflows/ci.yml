@@ -1,0 +1,20 @@
+name: Integration IoT
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./init.ps1
+      - run: docker compose config -q
+      - run: ./deploy.ps1 docker
+      - run: kubectl kustomize . | Out-Null
+      - run: ./test.ps1 docker
+      - if: always()
+        run: docker compose down

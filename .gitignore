@@ -1,0 +1,43 @@
+# Identifiants et fichiers privés
+.env
+.env.*
+*.env
+*.pem
+*.key
+*.pfx
+*.p12
+*.kubeconfig
+secrets/
+**/credentials*
+**/flows_cred.json*
+**/kubeconfig
+# État local et dépendances
+/influxdb/
+/nodered/
+/mosquitto/data/
+/mosquitto/log/
+__pycache__/
+*.py[cod]
+.venv/
+node_modules/
+.vscode/
+.idea/
+*.zip
+*.bak
+*.tmp
+~$*
+*.log
+# Seuls les comptes rendus relus sont destinés à Git
+!/validation-31/avant.log
+!/validation-31/ci.log
+!/validation-31/edge.log
+!/validation-31/etat.log
+!/validation-31/froid.log
+!/validation-31/panne.log
+/validation-31/audit-initial.md
+/validation-31/*.png
+/Grafana*.png
+/Node-RED.png
+/RESULTATS.md
+/preuves.txt
+

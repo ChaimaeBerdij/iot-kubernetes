@@ -1,0 +1,6 @@
+apiVersion: 1
+providers:
+  - name: Entrepot
+    type: file
+    options:
+      path: /var/lib/iot

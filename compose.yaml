@@ -1,0 +1,146 @@
+{
+  "name": "entrepot-demo",
+  "services": {
+    "mosquitto": {
+      "image": "eclipse-mosquitto@sha256:fa12172a051310efe5bcb7a6a11b77bd5faacb82cbacd7742aa758bf024fd8e4",
+      "environment": {},
+      "volumes": [
+        "./mosquitto/config/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro",
+        "mosquitto:/mosquitto/data"
+      ],
+      "restart": "unless-stopped",
+      "healthcheck": {
+        "test": [
+          "CMD-SHELL",
+          "mosquitto_pub -h 127.0.0.1 -t health -m ok"
+        ],
+        "interval": "8s",
+        "timeout": "5s",
+        "retries": 8,
+        "start_period": "20s"
+      }
+    },
+    "influxdb": {
+      "image": "influxdb@sha256:b8d940ca9376f85118260f5b6bd236b8a00b1749c3350c5578d4cde8e27f31f2",
+      "environment": {
+        "DOCKER_INFLUXDB_INIT_MODE": "setup",
+        "DOCKER_INFLUXDB_INIT_USERNAME": "admin",
+        "DOCKER_INFLUXDB_INIT_PASSWORD": "$PASSWORD",
+        "DOCKER_INFLUXDB_INIT_ORG": "iot-project",
+        "DOCKER_INFLUXDB_INIT_BUCKET": "iot-measures",
+        "DOCKER_INFLUXDB_INIT_ADMIN_TOKEN": "$TOKEN"
+      },
+      "volumes": [
+        "influxdb:/var/lib/influxdb2"
+      ],
+      "restart": "unless-stopped",
+      "healthcheck": {
+        "test": [
+          "CMD-SHELL",
+          "influx ping"
+        ],
+        "interval": "8s",
+        "timeout": "5s",
+        "retries": 8,
+        "start_period": "20s"
+      }
+    },
+    "nodered": {
+      "image": "nodered/node-red@sha256:2ccd38b4066648bd5e17430c50a2f8102c566a82fd4f2fc5c342e61664d6896f",
+      "environment": {
+        "TOKEN": "$TOKEN",
+        "FLOWS": "/opt/iot/flows.json"
+      },
+      "volumes": [
+        "./config/flows.json:/opt/iot/flows.json:ro"
+      ],
+      "restart": "unless-stopped",
+      "healthcheck": {
+        "test": [
+          "CMD-SHELL",
+          "node -e \"require('http').get('http://127.0.0.1:1880/',r=>process.exit(r.statusCode===200?0:1))\""
+        ],
+        "interval": "8s",
+        "timeout": "5s",
+        "retries": 8,
+        "start_period": "20s"
+      },
+      "ports": [
+        "127.0.0.1:11880:1880"
+      ],
+      "depends_on": {
+        "influxdb": {
+          "condition": "service_healthy"
+        },
+        "mosquitto": {
+          "condition": "service_healthy"
+        }
+      }
+    },
+    "grafana": {
+      "image": "grafana/grafana@sha256:488984b716c0862639f91a698adbe2862677a5a07bad42da5f03f3030883b205",
+      "environment": {
+        "TOKEN": "$TOKEN",
+        "GF_SECURITY_ADMIN_PASSWORD": "$PASSWORD",
+        "GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH": "/var/lib/iot/dashboard.json"
+      },
+      "volumes": [
+        "./config/dashboard.json:/var/lib/iot/dashboard.json:ro",
+        "./config/source.yaml:/etc/grafana/provisioning/datasources/source.yaml:ro",
+        "./config/provider.yaml:/etc/grafana/provisioning/dashboards/provider.yaml:ro",
+        "grafana:/var/lib/grafana"
+      ],
+      "restart": "unless-stopped",
+      "healthcheck": {
+        "test": [
+          "CMD-SHELL",
+          "wget -qO- http://127.0.0.1:3000/api/health"
+        ],
+        "interval": "8s",
+        "timeout": "5s",
+        "retries": 8,
+        "start_period": "20s"
+      },
+      "ports": [
+        "127.0.0.1:13000:3000"
+      ],
+      "depends_on": {
+        "influxdb": {
+          "condition": "service_healthy"
+        },
+        "mosquitto": {
+          "condition": "service_healthy"
+        }
+      }
+    },
+    "simulator": {
+      "image": "iot-sim:demo",
+      "environment": {
+        "MQTT_HOST": "mosquitto"
+      },
+      "volumes": [],
+      "restart": "unless-stopped",
+      "healthcheck": {
+        "test": [
+          "CMD-SHELL",
+          "python -c \"import os,time;assert time.time()-os.stat('/tmp/pub').st_mtime<35\""
+        ],
+        "interval": "8s",
+        "timeout": "5s",
+        "retries": 8,
+        "start_period": "20s"
+      },
+      "build": "./simulator",
+      "depends_on": {
+        "nodered": {
+          "condition": "service_healthy"
+        }
+      }
+    }
+  },
+  "volumes": {
+    "mosquitto": {},
+    "influxdb": {},
+    "grafana": {}
+  }
+}

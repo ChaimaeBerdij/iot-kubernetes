@@ -1,0 +1,684 @@
+{
+  "apiVersion": "v1",
+  "kind": "Service",
+  "metadata": {
+    "name": "mosquitto"
+  },
+  "spec": {
+    "selector": {
+      "app": "mosquitto"
+    },
+    "ports": [
+      {
+        "port": 1883
+      }
+    ]
+  }
+}
+---
+{
+  "apiVersion": "v1",
+  "kind": "PersistentVolumeClaim",
+  "metadata": {
+    "name": "mosquitto"
+  },
+  "spec": {
+    "accessModes": [
+      "ReadWriteOnce"
+    ],
+    "resources": {
+      "requests": {
+        "storage": "1Gi"
+      }
+    }
+  }
+}
+---
+{
+  "apiVersion": "apps/v1",
+  "kind": "Deployment",
+  "metadata": {
+    "name": "mosquitto"
+  },
+  "spec": {
+    "replicas": 1,
+    "strategy": {
+      "type": "Recreate"
+    },
+    "selector": {
+      "matchLabels": {
+        "app": "mosquitto"
+      }
+    },
+    "template": {
+      "metadata": {
+        "labels": {
+          "app": "mosquitto"
+        }
+      },
+      "spec": {
+        "enableServiceLinks": false,
+        "volumes": [
+          {
+            "name": "data",
+            "persistentVolumeClaim": {
+              "claimName": "mosquitto"
+            }
+          },
+          {
+            "name": "cfg1",
+            "configMap": {
+              "name": "iot-config"
+            }
+          }
+        ],
+        "containers": [
+          {
+            "name": "mosquitto",
+            "image": "eclipse-mosquitto@sha256:fa12172a051310efe5bcb7a6a11b77bd5faacb82cbacd7742aa758bf024fd8e4",
+            "imagePullPolicy": "IfNotPresent",
+            "env": [],
+            "volumeMounts": [
+              {
+                "name": "data",
+                "mountPath": "/mosquitto/data"
+              },
+              {
+                "name": "cfg1",
+                "mountPath": "/mosquitto/config/mosquitto.conf",
+                "subPath": "mosquitto.conf",
+                "readOnly": true
+              }
+            ],
+            "resources": {
+              "requests": {
+                "cpu": "40m",
+                "memory": "64Mi"
+              },
+              "limits": {
+                "cpu": "1",
+                "memory": "768Mi"
+              }
+            },
+            "readinessProbe": {
+              "tcpSocket": {
+                "port": 1883
+              },
+              "timeoutSeconds": 4,
+              "periodSeconds": 6
+            },
+            "livenessProbe": {
+              "tcpSocket": {
+                "port": 1883
+              },
+              "timeoutSeconds": 4,
+              "periodSeconds": 6,
+              "failureThreshold": 10
+            },
+            "startupProbe": {
+              "tcpSocket": {
+                "port": 1883
+              },
+              "timeoutSeconds": 4,
+              "periodSeconds": 6,
+              "failureThreshold": 35
+            }
+          }
+        ]
+      }
+    }
+  }
+}
+---
+{
+  "apiVersion": "v1",
+  "kind": "Service",
+  "metadata": {
+    "name": "influxdb"
+  },
+  "spec": {
+    "selector": {
+      "app": "influxdb"
+    },
+    "ports": [
+      {
+        "port": 8086
+      }
+    ]
+  }
+}
+---
+{
+  "apiVersion": "v1",
+  "kind": "PersistentVolumeClaim",
+  "metadata": {
+    "name": "influxdb"
+  },
+  "spec": {
+    "accessModes": [
+      "ReadWriteOnce"
+    ],
+    "resources": {
+      "requests": {
+        "storage": "1Gi"
+      }
+    }
+  }
+}
+---
+{
+  "apiVersion": "apps/v1",
+  "kind": "Deployment",
+  "metadata": {
+    "name": "influxdb"
+  },
+  "spec": {
+    "replicas": 1,
+    "strategy": {
+      "type": "Recreate"
+    },
+    "selector": {
+      "matchLabels": {
+        "app": "influxdb"
+      }
+    },
+    "template": {
+      "metadata": {
+        "labels": {
+          "app": "influxdb"
+        }
+      },
+      "spec": {
+        "enableServiceLinks": false,
+        "volumes": [
+          {
+            "name": "data",
+            "persistentVolumeClaim": {
+              "claimName": "influxdb"
+            }
+          }
+        ],
+        "containers": [
+          {
+            "name": "influxdb",
+            "image": "influxdb@sha256:b8d940ca9376f85118260f5b6bd236b8a00b1749c3350c5578d4cde8e27f31f2",
+            "imagePullPolicy": "IfNotPresent",
+            "env": [
+              {
+                "name": "DOCKER_INFLUXDB_INIT_MODE",
+                "value": "setup"
+              },
+              {
+                "name": "DOCKER_INFLUXDB_INIT_USERNAME",
+                "value": "admin"
+              },
+              {
+                "name": "DOCKER_INFLUXDB_INIT_PASSWORD",
+                "valueFrom": {
+                  "secretKeyRef": {
+                    "name": "iot-secret",
+                    "key": "PASSWORD"
+                  }
+                }
+              },
+              {
+                "name": "DOCKER_INFLUXDB_INIT_ORG",
+                "value": "iot-project"
+              },
+              {
+                "name": "DOCKER_INFLUXDB_INIT_BUCKET",
+                "value": "iot-measures"
+              },
+              {
+                "name": "DOCKER_INFLUXDB_INIT_ADMIN_TOKEN",
+                "valueFrom": {
+                  "secretKeyRef": {
+                    "name": "iot-secret",
+                    "key": "TOKEN"
+                  }
+                }
+              }
+            ],
+            "volumeMounts": [
+              {
+                "name": "data",
+                "mountPath": "/var/lib/influxdb2"
+              }
+            ],
+            "resources": {
+              "requests": {
+                "cpu": "40m",
+                "memory": "64Mi"
+              },
+              "limits": {
+                "cpu": "1",
+                "memory": "768Mi"
+              }
+            },
+            "readinessProbe": {
+              "httpGet": {
+                "port": 8086,
+                "path": "/health"
+              },
+              "timeoutSeconds": 4,
+              "periodSeconds": 6
+            },
+            "livenessProbe": {
+              "httpGet": {
+                "port": 8086,
+                "path": "/health"
+              },
+              "timeoutSeconds": 4,
+              "periodSeconds": 6,
+              "failureThreshold": 10
+            },
+            "startupProbe": {
+              "httpGet": {
+                "port": 8086,
+                "path": "/health"
+              },
+              "timeoutSeconds": 4,
+              "periodSeconds": 6,
+              "failureThreshold": 35
+            }
+          }
+        ]
+      }
+    }
+  }
+}
+---
+{
+  "apiVersion": "v1",
+  "kind": "Service",
+  "metadata": {
+    "name": "nodered"
+  },
+  "spec": {
+    "selector": {
+      "app": "nodered"
+    },
+    "ports": [
+      {
+        "port": 1880
+      }
+    ]
+  }
+}
+---
+{
+  "apiVersion": "apps/v1",
+  "kind": "Deployment",
+  "metadata": {
+    "name": "nodered"
+  },
+  "spec": {
+    "replicas": 1,
+    "strategy": {
+      "type": "Recreate"
+    },
+    "selector": {
+      "matchLabels": {
+        "app": "nodered"
+      }
+    },
+    "template": {
+      "metadata": {
+        "labels": {
+          "app": "nodered"
+        }
+      },
+      "spec": {
+        "enableServiceLinks": false,
+        "volumes": [
+          {
+            "name": "cfg2",
+            "configMap": {
+              "name": "iot-config"
+            }
+          }
+        ],
+        "containers": [
+          {
+            "name": "nodered",
+            "image": "nodered/node-red@sha256:2ccd38b4066648bd5e17430c50a2f8102c566a82fd4f2fc5c342e61664d6896f",
+            "imagePullPolicy": "IfNotPresent",
+            "env": [
+              {
+                "name": "TOKEN",
+                "valueFrom": {
+                  "secretKeyRef": {
+                    "name": "iot-secret",
+                    "key": "TOKEN"
+                  }
+                }
+              },
+              {
+                "name": "FLOWS",
+                "value": "/opt/iot/flows.json"
+              }
+            ],
+            "volumeMounts": [
+              {
+                "name": "cfg2",
+                "mountPath": "/opt/iot/flows.json",
+                "subPath": "flows.json",
+                "readOnly": true
+              }
+            ],
+            "resources": {
+              "requests": {
+                "cpu": "40m",
+                "memory": "64Mi"
+              },
+              "limits": {
+                "cpu": "1",
+                "memory": "768Mi"
+              }
+            },
+            "readinessProbe": {
+              "httpGet": {
+                "port": 1880,
+                "path": "/"
+              },
+              "timeoutSeconds": 4,
+              "periodSeconds": 6
+            },
+            "livenessProbe": {
+              "httpGet": {
+                "port": 1880,
+                "path": "/"
+              },
+              "timeoutSeconds": 4,
+              "periodSeconds": 6,
+              "failureThreshold": 10
+            },
+            "startupProbe": {
+              "httpGet": {
+                "port": 1880,
+                "path": "/"
+              },
+              "timeoutSeconds": 4,
+              "periodSeconds": 6,
+              "failureThreshold": 35
+            }
+          }
+        ]
+      }
+    }
+  }
+}
+---
+{
+  "apiVersion": "v1",
+  "kind": "Service",
+  "metadata": {
+    "name": "grafana"
+  },
+  "spec": {
+    "selector": {
+      "app": "grafana"
+    },
+    "ports": [
+      {
+        "port": 3000
+      }
+    ]
+  }
+}
+---
+{
+  "apiVersion": "v1",
+  "kind": "PersistentVolumeClaim",
+  "metadata": {
+    "name": "grafana"
+  },
+  "spec": {
+    "accessModes": [
+      "ReadWriteOnce"
+    ],
+    "resources": {
+      "requests": {
+        "storage": "1Gi"
+      }
+    }
+  }
+}
+---
+{
+  "apiVersion": "apps/v1",
+  "kind": "Deployment",
+  "metadata": {
+    "name": "grafana"
+  },
+  "spec": {
+    "replicas": 1,
+    "strategy": {
+      "type": "Recreate"
+    },
+    "selector": {
+      "matchLabels": {
+        "app": "grafana"
+      }
+    },
+    "template": {
+      "metadata": {
+        "labels": {
+          "app": "grafana"
+        }
+      },
+      "spec": {
+        "enableServiceLinks": false,
+        "securityContext": {
+          "fsGroup": 472
+        },
+        "volumes": [
+          {
+            "name": "data",
+            "persistentVolumeClaim": {
+              "claimName": "grafana"
+            }
+          },
+          {
+            "name": "cfg3",
+            "configMap": {
+              "name": "iot-config"
+            }
+          },
+          {
+            "name": "cfg4",
+            "configMap": {
+              "name": "iot-config"
+            }
+          },
+          {
+            "name": "cfg5",
+            "configMap": {
+              "name": "iot-config"
+            }
+          }
+        ],
+        "containers": [
+          {
+            "name": "grafana",
+            "image": "grafana/grafana@sha256:488984b716c0862639f91a698adbe2862677a5a07bad42da5f03f3030883b205",
+            "imagePullPolicy": "IfNotPresent",
+            "env": [
+              {
+                "name": "TOKEN",
+                "valueFrom": {
+                  "secretKeyRef": {
+                    "name": "iot-secret",
+                    "key": "TOKEN"
+                  }
+                }
+              },
+              {
+                "name": "GF_SECURITY_ADMIN_PASSWORD",
+                "valueFrom": {
+                  "secretKeyRef": {
+                    "name": "iot-secret",
+                    "key": "PASSWORD"
+                  }
+                }
+              },
+              {
+                "name": "GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH",
+                "value": "/var/lib/iot/dashboard.json"
+              }
+            ],
+            "volumeMounts": [
+              {
+                "name": "data",
+                "mountPath": "/var/lib/grafana"
+              },
+              {
+                "name": "cfg3",
+                "mountPath": "/var/lib/iot/dashboard.json",
+                "subPath": "dashboard.json",
+                "readOnly": true
+              },
+              {
+                "name": "cfg4",
+                "mountPath": "/etc/grafana/provisioning/datasources/source.yaml",
+                "subPath": "source.yaml",
+                "readOnly": true
+              },
+              {
+                "name": "cfg5",
+                "mountPath": "/etc/grafana/provisioning/dashboards/provider.yaml",
+                "subPath": "provider.yaml",
+                "readOnly": true
+              }
+            ],
+            "resources": {
+              "requests": {
+                "cpu": "40m",
+                "memory": "64Mi"
+              },
+              "limits": {
+                "cpu": "1",
+                "memory": "768Mi"
+              }
+            },
+            "readinessProbe": {
+              "httpGet": {
+                "port": 3000,
+                "path": "/api/health"
+              },
+              "timeoutSeconds": 4,
+              "periodSeconds": 6
+            },
+            "livenessProbe": {
+              "httpGet": {
+                "port": 3000,
+                "path": "/api/health"
+              },
+              "timeoutSeconds": 4,
+              "periodSeconds": 6,
+              "failureThreshold": 10
+            },
+            "startupProbe": {
+              "httpGet": {
+                "port": 3000,
+                "path": "/api/health"
+              },
+              "timeoutSeconds": 4,
+              "periodSeconds": 6,
+              "failureThreshold": 35
+            }
+          }
+        ]
+      }
+    }
+  }
+}
+---
+{
+  "apiVersion": "apps/v1",
+  "kind": "Deployment",
+  "metadata": {
+    "name": "simulator"
+  },
+  "spec": {
+    "replicas": 1,
+    "strategy": {
+      "type": "Recreate"
+    },
+    "selector": {
+      "matchLabels": {
+        "app": "simulator"
+      }
+    },
+    "template": {
+      "metadata": {
+        "labels": {
+          "app": "simulator"
+        }
+      },
+      "spec": {
+        "enableServiceLinks": false,
+        "volumes": [],
+        "containers": [
+          {
+            "name": "simulator",
+            "image": "iot-sim:demo",
+            "imagePullPolicy": "Never",
+            "env": [
+              {
+                "name": "MQTT_HOST",
+                "value": "mosquitto"
+              }
+            ],
+            "volumeMounts": [],
+            "resources": {
+              "requests": {
+                "cpu": "40m",
+                "memory": "64Mi"
+              },
+              "limits": {
+                "cpu": "1",
+                "memory": "128Mi"
+              }
+            },
+            "readinessProbe": {
+              "exec": {
+                "command": [
+                  "sh",
+                  "-c",
+                  "python -c \"import os,time;assert time.time()-os.stat('/tmp/pub').st_mtime<35\""
+                ]
+              },
+              "timeoutSeconds": 4,
+              "periodSeconds": 6
+            },
+            "livenessProbe": {
+              "exec": {
+                "command": [
+                  "sh",
+                  "-c",
+                  "python -c \"import os,time;assert time.time()-os.stat('/tmp/pub').st_mtime<35\""
+                ]
+              },
+              "timeoutSeconds": 4,
+              "periodSeconds": 6,
+              "failureThreshold": 10
+            },
+            "startupProbe": {
+              "exec": {
+                "command": [
+                  "sh",
+                  "-c",
+                  "python -c \"import os,time;assert time.time()-os.stat('/tmp/pub').st_mtime<35\""
+                ]
+              },
+              "timeoutSeconds": 4,
+              "periodSeconds": 6,
+              "failureThreshold": 35
+            }
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,177 @@
+[
+  {
+    "id": "1eb9fa238eae0d67",
+    "type": "tab",
+    "label": "Entrepôt • Zone A",
+    "disabled": false,
+    "info": "",
+    "env": []
+  },
+  {
+    "id": "c55539d9df8941e9",
+    "type": "mqtt-broker",
+    "name": "Mosquitto Local",
+    "broker": "mosquitto",
+    "port": 1883,
+    "clientid": "",
+    "autoConnect": true,
+    "usetls": false,
+    "protocolVersion": 4,
+    "keepalive": 60,
+    "cleansession": true,
+    "autoUnsubscribe": true,
+    "birthTopic": "",
+    "birthQos": "0",
+    "birthRetain": "false",
+    "birthPayload": "",
+    "birthMsg": {},
+    "closeTopic": "",
+    "closeQos": "0",
+    "closeRetain": "false",
+    "closePayload": "",
+    "closeMsg": {},
+    "willTopic": "",
+    "willQos": "0",
+    "willRetain": "false",
+    "willPayload": "",
+    "willMsg": {},
+    "userProps": "",
+    "sessionExpiry": ""
+  },
+  {
+    "id": "657b53e47c120a75",
+    "type": "mqtt in",
+    "z": "1eb9fa238eae0d67",
+    "name": "Capteur 01",
+    "topic": "entrepot/zoneA/capteur-01/mesures",
+    "qos": "2",
+    "datatype": "utf8",
+    "broker": "c55539d9df8941e9",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 120,
+    "y": 120,
+    "wires": [
+      [
+        "4e4a1490c45887c5",
+        "13abbf744758ad98"
+      ]
+    ]
+  },
+  {
+    "id": "4e4a1490c45887c5",
+    "type": "debug",
+    "z": "1eb9fa238eae0d67",
+    "name": "Message MQTT",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 340,
+    "y": 50,
+    "wires": []
+  },
+  {
+    "id": "13abbf744758ad98",
+    "type": "json",
+    "z": "1eb9fa238eae0d67",
+    "name": "JSON",
+    "property": "payload",
+    "action": "obj",
+    "pretty": false,
+    "x": 300,
+    "y": 120,
+    "wires": [
+      [
+        "ae3a4bc27ee2c3b4"
+      ]
+    ]
+  },
+  {
+    "id": "ae3a4bc27ee2c3b4",
+    "type": "function",
+    "z": "1eb9fa238eae0d67",
+    "name": "Validation",
+    "func": "const d = msg.payload;\nconst t = Date.parse(d?.timestamp);\nconst src = d?.source || 'local';\nif (!Number.isFinite(t) || !Number.isFinite(d.temperature) ||\n    !Number.isFinite(d.humidite) || d.humidite < 0 || d.humidite > 100 ||\n    !/^[\\w.-]+$/.test(src)) {\n    node.warn(\"Mesure invalide\");\n    return null;\n}\nmsg.headers = {Authorization: \"Token \" + env.get(\"TOKEN\"), \"Content-Type\":\"text/plain\"};\nmsg.payload = `mesures,zone=zoneA,capteur=capteur-01,source=${src} temperature=${d.temperature},humidite=${d.humidite} ${t}`;\nmsg.requestTimeout = 3000;\nmsg.line = msg.payload;\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 490,
+    "y": 120,
+    "wires": [
+      [
+        "2531a786bbd120d1"
+      ]
+    ]
+  },
+  {
+    "id": "2531a786bbd120d1",
+    "z": "1eb9fa238eae0d67",
+    "type": "http request",
+    "name": "InfluxDB",
+    "method": "POST",
+    "url": "http://influxdb:8086/api/v2/write?org=iot-project&bucket=iot-measures&precision=ms",
+    "ret": "txt",
+    "x": 690,
+    "y": 120,
+    "wires": [
+      [
+        "checkwrite"
+      ]
+    ]
+  },
+  {
+    "id": "checkwrite",
+    "type": "function",
+    "z": "1eb9fa238eae0d67",
+    "name": "Écriture OK ?",
+    "func": "if (msg.statusCode === 204) return null;\nmsg.attempt = (msg.attempt || 0) + 1;\nif (msg.attempt > 24) {\n    node.error(\"Echec InfluxDB \" + msg.statusCode);\n    return null;\n}\nnode.warn(\"Nouvel essai InfluxDB \" + msg.attempt);\nmsg.payload = msg.line;\nmsg.headers = {Authorization: \"Token \" + env.get(\"TOKEN\"), \"Content-Type\": \"text/plain\"};\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 880,
+    "y": 120,
+    "wires": [
+      [
+        "retry5"
+      ]
+    ]
+  },
+  {
+    "id": "retry5",
+    "z": "1eb9fa238eae0d67",
+    "type": "delay",
+    "name": "Reprise 5 s",
+    "pauseType": "delay",
+    "timeout": "5",
+    "timeoutUnits": "seconds",
+    "x": 760,
+    "y": 230,
+    "wires": [
+      [
+        "2531a786bbd120d1"
+      ]
+    ],
+    "rate": "1",
+    "nbRateUnits": "1",
+    "rateUnits": "second",
+    "randomFirst": "1",
+    "randomLast": "5",
+    "randomUnits": "seconds",
+    "drop": false,
+    "allowrate": false,
+    "outputs": 1
+  }
+]
