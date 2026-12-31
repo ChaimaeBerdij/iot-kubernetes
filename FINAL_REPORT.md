@@ -24,6 +24,12 @@ Le dépôt distingue les fichiers de déploiement, les [preuves d’exécution](
 
 Les 14 diapositives comportent des notes orales avec des références aux fichiers du projet. Microsoft PowerPoint a ouvert le fichier et rendu les 14 pages. Les cinq captures intégrées montrent les deux états de déploiement, Node-RED et les deux tableaux de bord. Le discours vise 8 min 45 hors questions. Ce minutage est une estimation.
 
+## Publication et intégration continue
+
+La comparaison de l’arbre Git local et distant a confirmé les 41 fichiers de la première livraison. Les cinq images du PowerPoint ont aussi été comparées aux PNG du dossier screenshots par empreinte SHA-256. Les notes figurent sur chacune des 14 diapositives.
+
+Le [workflow GitHub Actions n° 52871267419](https://github.com/ChaimaeBerdij/iot-kubernetes/actions/runs/52871267419) du commit f8717a9 a terminé avec le résultat **success** sur Ubuntu. Les étapes d’initialisation, de validation Compose, de déploiement Docker, de rendu Kustomize, de test MQTT vers Grafana et d’arrêt des conteneurs ont toutes réussi. Cette exécution complète l’audit local antérieur. Le déploiement Kubernetes et les essais de panne restent des contrôles locaux.
+
 ## Limites
 
 La file de reprise reste en mémoire. Le test de panne courte ne garantit pas la livraison en cas d’arrêt prolongé. Le cluster dépend d’un seul poste. Le redémarrage de Windows, la restauration sur un autre poste et une exploitation en production restent hors du périmètre testé. La CI distante concerne Compose et Kustomize, sans déploiement dans Docker Desktop.
