@@ -1,0 +1,19 @@
+Simulation sans .env, interception écriture : protection volumes OK
+grafana healthy
+influxdb healthy
+mosquitto healthy
+nodered healthy
+simulator healthy
+NAME                             READY   STATUS    RESTARTS   AGE
+pod/grafana-56c4f679b5-62grv     1/1     Running   0          2m45s
+pod/influxdb-6cd6c8cddf-zf7jb    1/1     Running   0          64s
+pod/mosquitto-d87dbd964-8lvzn    1/1     Running   0          2m45s
+pod/nodered-678dbf5496-bfqvc     1/1     Running   0          2m44s
+pod/simulator-856ddf4f56-z5hvq   1/1     Running   0          107s
+
+NAME                              STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/grafana     Bound    pvc-e534e708-9a34-4e98-a85e-81a39a510a31   1Gi        RWO            hostpath       <unset>                 42m
+persistentvolumeclaim/influxdb    Bound    pvc-f6c7f479-105b-4f1e-b48d-6238a4013ddb   1Gi        RWO            hostpath       <unset>                 42m
+persistentvolumeclaim/mosquitto   Bound    pvc-75a1586d-9d5b-4e20-b107-c1165fae9909   1Gi        RWO            hostpath       <unset>                 42m
+docker 12 paires sur 12 dates, 2026-12-31T00:16:53.924Z à 2026-12-31T00:17:48.937Z
+k8s 12 paires sur 12 dates, 2026-12-31T00:16:54.499Z à 2026-12-31T00:17:49.516Z

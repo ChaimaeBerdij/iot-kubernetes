@@ -1,0 +1,37 @@
+pod "simulator-856ddf4f56-2bp2k" deleted from entrepot-demo namespace
+simulator-856ddf4f56-z5hvq
+deployment.apps/simulator scaled
+simulator-856ddf4f56-5vvxn
+simulator-856ddf4f56-cvgh8
+simulator-856ddf4f56-z5hvq
+simulator-856ddf4f56-5vvxn temperature 34.24 2026-12-31T00:16:27.672Z
+simulator-856ddf4f56-5vvxn humidite 67.79 2026-12-31T00:16:27.672Z
+simulator-856ddf4f56-cvgh8 temperature 24.42 2026-12-31T00:16:27.652Z
+simulator-856ddf4f56-cvgh8 humidite 63.74 2026-12-31T00:16:27.652Z
+simulator-856ddf4f56-z5hvq temperature 24.96 2026-12-31T00:16:24.472Z
+simulator-856ddf4f56-z5hvq humidite 72.28 2026-12-31T00:16:24.472Z
+Trois sources confirmées dans InfluxDB
+deployment.apps/simulator scaled
+Source restante simulator-856ddf4f56-z5hvq
+Avant interruption {"temperature":33.5,"humidite":78.03,"timestamp":"2026-12-31T00:16:34.472232+00:00","source":"simulator-856ddf4f56-z5hvq"}
+deployment.apps/influxdb scaled
+pod/influxdb-6cd6c8cddf-4k45t condition met
+Aucun pod InfluxDB 2026-12-31T00:16:41.8518749+00:00
+Publication hors ligne {"temperature":30.35,"humidite":78.09,"timestamp":"2026-12-31T00:16:44.495507+00:00","source":"simulator-856ddf4f56-z5hvq"}
+Absence du pod reconfirmée 2026-12-31T00:16:44.6400076+00:00
+deployment.apps/influxdb scaled
+Waiting for deployment "influxdb" rollout to finish: 0 of 1 updated replicas are available...
+deployment "influxdb" successfully rolled out
+Persistance et reprise confirmées pour les deux champs, les deux dates et la même source.
+
+temperature humidite timestamp           source
+----------- -------- ---------           ------
+      21,08    65,06 31/12/2026 00:16:59 simulator-856ddf4f56-z5hvq
+      26,51    53,14 31/12/2026 00:17:04 simulator-856ddf4f56-z5hvq
+      32,82    74,64 31/12/2026 00:17:09 simulator-856ddf4f56-z5hvq
+
+
+Intervalle MQTT 4.999908 s
+Intervalle MQTT 5.002847 s
+Grafana OK temperature (3/3)
+Grafana OK humidite (3/3)

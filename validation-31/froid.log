@@ -1,0 +1,207 @@
+AVANT docker {"source":"f9481f908cb7","timestamp":"2026-12-31T00:14:16.99Z","temperature":23.53,"humidite":50.52}
+AVANT k8s {"source":"simulator-5d7cd8c46b-g6r46","timestamp":"2026-12-31T00:14:12.917Z","temperature":25.47,"humidite":69.35}
+ Container entrepot-demo-simulator-1  Stopping
+ Container entrepot-demo-simulator-1  Stopped
+deployment.apps/simulator scaled
+pod/simulator-5d7cd8c46b-g6r46 condition met
+ Container entrepot-demo-grafana-1  Stopping
+ Container entrepot-demo-nodered-1  Stopping
+ Container entrepot-demo-grafana-1  Stopped
+ Container entrepot-demo-nodered-1  Stopped
+deployment.apps/nodered scaled
+deployment.apps/grafana scaled
+pod/grafana-56c4f679b5-vwbbt condition met
+pod/nodered-678dbf5496-qdhs7 condition met
+ Container entrepot-demo-mosquitto-1  Stopping
+ Container entrepot-demo-influxdb-1  Stopping
+ Container entrepot-demo-mosquitto-1  Stopped
+ Container entrepot-demo-influxdb-1  Stopped
+deployment.apps/mosquitto scaled
+deployment.apps/influxdb scaled
+pod/influxdb-6cd6c8cddf-xpk8c condition met
+pod/mosquitto-d87dbd964-8vmbd condition met
+ARRÊT COMPLET 2026-12-31T00:14:37.1990234+00:00 : zéro conteneur actif et zéro pod applicatif
+NAME        STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+grafana     Bound    pvc-e534e708-9a34-4e98-a85e-81a39a510a31   1Gi        RWO            hostpath       <unset>                 39m
+influxdb    Bound    pvc-f6c7f479-105b-4f1e-b48d-6238a4013ddb   1Gi        RWO            hostpath       <unset>                 39m
+mosquitto   Bound    pvc-75a1586d-9d5b-4e20-b107-c1165fae9909   1Gi        RWO            hostpath       <unset>                 39m
+#1 [internal] load local bake definitions
+#1 reading from stdin 587B 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 268B 0.0s done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.12-alpine@sha256:3ed2b2d6f92e4b4fce1ae0ea0e6759f05799626387ec288962e947565ab7d3dc
+#3 DONE 0.1s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 58B 0.0s done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 35B done
+#5 DONE 0.0s
+
+#6 [1/3] FROM docker.io/library/python:3.12-alpine@sha256:3ed2b2d6f92e4b4fce1ae0ea0e6759f05799626387ec288962e947565ab7d3dc
+#6 resolve docker.io/library/python:3.12-alpine@sha256:3ed2b2d6f92e4b4fce1ae0ea0e6759f05799626387ec288962e947565ab7d3dc 0.1s done
+#6 DONE 0.1s
+
+#7 [2/3] RUN pip install --no-cache-dir paho-mqtt==2.1.0
+#7 CACHED
+
+#8 [3/3] COPY simulateur.py /app/simulateur.py
+#8 CACHED
+
+#9 exporting to image
+#9 exporting layers done
+#9 exporting manifest sha256:e950f48ee1f20a5e8cd9c9411d930fea4a0c9c4fc115a63274a48df1bf27f7f7 done
+#9 exporting config sha256:19b9d8f257930bd3338a59ec1d0de61e57f751ab68e1aa2685b3f24362a67a5e done
+#9 exporting attestation manifest sha256:90ccf72dfea363a16da8247609fa58f15cb58dacd59f4b56bfaf71d9ada15f20 0.1s done
+#9 exporting manifest list sha256:4b56275845c88ee19bb28176ae53eace7e7d737bdeca5812d63a9dada7ad8716
+#9 exporting manifest list sha256:4b56275845c88ee19bb28176ae53eace7e7d737bdeca5812d63a9dada7ad8716 0.0s done
+#9 naming to docker.io/library/iot-sim:demo done
+#9 unpacking to docker.io/library/iot-sim:demo 0.0s done
+#9 DONE 0.2s
+
+#10 resolving provenance for metadata file
+#10 DONE 0.0s
+ iot-sim:demo  Built
+ Container entrepot-demo-simulator-1  Recreate
+ Container entrepot-demo-simulator-1  Recreated
+ Container entrepot-demo-influxdb-1  Starting
+ Container entrepot-demo-mosquitto-1  Starting
+ Container entrepot-demo-influxdb-1  Started
+ Container entrepot-demo-mosquitto-1  Started
+ Container entrepot-demo-mosquitto-1  Waiting
+ Container entrepot-demo-influxdb-1  Waiting
+ Container entrepot-demo-mosquitto-1  Waiting
+ Container entrepot-demo-influxdb-1  Waiting
+ Container entrepot-demo-mosquitto-1  Healthy
+ Container entrepot-demo-mosquitto-1  Healthy
+ Container entrepot-demo-influxdb-1  Healthy
+ Container entrepot-demo-grafana-1  Starting
+ Container entrepot-demo-influxdb-1  Healthy
+ Container entrepot-demo-nodered-1  Starting
+ Container entrepot-demo-nodered-1  Started
+ Container entrepot-demo-nodered-1  Waiting
+ Container entrepot-demo-grafana-1  Started
+ Container entrepot-demo-nodered-1  Healthy
+ Container entrepot-demo-simulator-1  Starting
+ Container entrepot-demo-simulator-1  Started
+ Container entrepot-demo-simulator-1  Waiting
+ Container entrepot-demo-mosquitto-1  Waiting
+ Container entrepot-demo-influxdb-1  Waiting
+ Container entrepot-demo-nodered-1  Waiting
+ Container entrepot-demo-grafana-1  Waiting
+ Container entrepot-demo-nodered-1  Healthy
+ Container entrepot-demo-mosquitto-1  Healthy
+ Container entrepot-demo-influxdb-1  Healthy
+ Container entrepot-demo-grafana-1  Healthy
+ Container entrepot-demo-simulator-1  Healthy
+NAME                        IMAGE                                                                                       COMMAND                  SERVICE     CREATED          STATUS                    PORTS
+entrepot-demo-grafana-1     grafana/grafana@sha256:488984b716c0862639f91a698adbe2862677a5a07bad42da5f03f3030883b205     "/run.sh"                grafana     23 minutes ago   Up 11 seconds (healthy)   127.0.0.1:13000->3000/tcp
+entrepot-demo-influxdb-1    influxdb@sha256:b8d940ca9376f85118260f5b6bd236b8a00b1749c3350c5578d4cde8e27f31f2            "/entrypoint.sh infl…"   influxdb    23 minutes ago   Up 17 seconds (healthy)   8086/tcp
+entrepot-demo-mosquitto-1   eclipse-mosquitto@sha256:fa12172a051310efe5bcb7a6a11b77bd5faacb82cbacd7742aa758bf024fd8e4   "/docker-entrypoint.…"   mosquitto   23 minutes ago   Up 17 seconds (healthy)   1883/tcp
+entrepot-demo-nodered-1     nodered/node-red@sha256:2ccd38b4066648bd5e17430c50a2f8102c566a82fd4f2fc5c342e61664d6896f    "./entrypoint.sh"        nodered     21 minutes ago   Up 11 seconds (healthy)   127.0.0.1:11880->1880/tcp
+entrepot-demo-simulator-1   iot-sim:demo                                                                                "python /app/simulat…"   simulator   19 seconds ago   Up 6 seconds (healthy)    
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 268B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.12-alpine@sha256:3ed2b2d6f92e4b4fce1ae0ea0e6759f05799626387ec288962e947565ab7d3dc
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 58B done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 transferring context: 35B done
+#4 DONE 0.0s
+
+#5 [1/3] FROM docker.io/library/python:3.12-alpine@sha256:3ed2b2d6f92e4b4fce1ae0ea0e6759f05799626387ec288962e947565ab7d3dc
+#5 resolve docker.io/library/python:3.12-alpine@sha256:3ed2b2d6f92e4b4fce1ae0ea0e6759f05799626387ec288962e947565ab7d3dc 0.0s done
+#5 DONE 0.1s
+
+#6 [2/3] RUN pip install --no-cache-dir paho-mqtt==2.1.0
+#6 CACHED
+
+#7 [3/3] COPY simulateur.py /app/simulateur.py
+#7 CACHED
+
+#8 exporting to image
+#8 exporting layers done
+#8 exporting manifest sha256:2be7713e3e5ab5a1ed5b979d33ee8ceb17c601d4a93ecff5b0d96fc5ef7f558a done
+#8 exporting config sha256:884bbd33b31f003a01f2822d8837d98ef441780bd3da805c1f1436142a291dd7 done
+#8 exporting attestation manifest sha256:3465ef0b1d29443386f2279d3d8cd6d05a8896ffd4a1dad73ed828df75797fb1
+#8 exporting attestation manifest sha256:3465ef0b1d29443386f2279d3d8cd6d05a8896ffd4a1dad73ed828df75797fb1 0.1s done
+#8 exporting manifest list sha256:3f3701293f8819d3ce15b9ba572c8e2f4c3a9671d7be9f223b570a240de6b3b0 0.0s done
+#8 naming to docker.io/library/iot-sim:demo done
+#8 unpacking to docker.io/library/iot-sim:demo 0.0s done
+#8 DONE 0.2s
+namespace/entrepot-demo unchanged
+configmap/iot-config-8kccg82dgt
+secret/iot-secret-c8dc9k67k2
+service/grafana
+service/influxdb
+service/mosquitto
+service/nodered
+persistentvolumeclaim/grafana
+persistentvolumeclaim/influxdb
+persistentvolumeclaim/mosquitto
+deployment.apps/grafana
+deployment.apps/influxdb
+deployment.apps/mosquitto
+deployment.apps/nodered
+deployment.apps/simulator
+configmap/iot-config-8kccg82dgt unchanged
+secret/iot-secret-c8dc9k67k2 configured
+service/grafana unchanged
+service/influxdb unchanged
+service/mosquitto unchanged
+service/nodered unchanged
+persistentvolumeclaim/grafana unchanged
+persistentvolumeclaim/influxdb unchanged
+persistentvolumeclaim/mosquitto unchanged
+deployment.apps/grafana configured
+deployment.apps/influxdb configured
+deployment.apps/mosquitto configured
+deployment.apps/nodered configured
+deployment.apps/simulator configured
+deployment.apps/simulator restarted
+Waiting for deployment "grafana" rollout to finish: 0 of 1 updated replicas are available...
+deployment "grafana" successfully rolled out
+deployment "influxdb" successfully rolled out
+deployment "mosquitto" successfully rolled out
+deployment "nodered" successfully rolled out
+deployment "simulator" successfully rolled out
+APRÈS docker : deux valeurs historiques identiques
+
+temperature humidite timestamp           source
+----------- -------- ---------           ------
+      26,72    75,19 31/12/2026 00:15:23 3d01b58f8738
+      33,83    48,96 31/12/2026 00:15:28 3d01b58f8738
+      25,94    65,37 31/12/2026 00:15:33 3d01b58f8738
+
+
+Intervalle MQTT 5.001456 s
+Intervalle MQTT 5.005937 s
+Grafana OK temperature (3/3)
+Grafana OK humidite (3/3)
+APRÈS k8s : deux valeurs historiques identiques
+
+temperature humidite timestamp           source
+----------- -------- ---------           ------
+      32,18    47,95 31/12/2026 00:15:39 simulator-856ddf4f56-2bp2k
+      31,42    60,93 31/12/2026 00:15:44 simulator-856ddf4f56-2bp2k
+      21,01    75,59 31/12/2026 00:15:49 simulator-856ddf4f56-2bp2k
+
+
+Intervalle MQTT 5.00176 s
+Intervalle MQTT 5.003015 s
+Grafana OK temperature (3/3)
+Grafana OK humidite (3/3)

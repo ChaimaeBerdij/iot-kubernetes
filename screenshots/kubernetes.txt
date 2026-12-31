@@ -1,0 +1,10 @@
+DEPLOYMENT   ATTENDUS   PRETS
+grafana      1          1
+influxdb     1          1
+mosquitto    1          1
+nodered      1          1
+simulator    1          1
+VOLUME      ETAT    TAILLE
+grafana     Bound   1Gi
+influxdb    Bound   1Gi
+mosquitto   Bound   1Gi

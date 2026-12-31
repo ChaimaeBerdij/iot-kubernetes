@@ -1,0 +1,5 @@
+grafana  running  healthy  127.0.0.1:13000->3000/tcp
+influxdb  running  healthy  8086/tcp
+mosquitto  running  healthy  1883/tcp
+nodered  running  healthy  127.0.0.1:11880->1880/tcp
+simulator  running  healthy  

@@ -1,0 +1,24 @@
+
+temperature humidite timestamp           source
+----------- -------- ---------           ------
+      21,19    61,10 31/12/2026 00:13:21 f9481f908cb7
+      20,17    60,47 31/12/2026 00:13:26 f9481f908cb7
+      34,19    66,03 31/12/2026 00:13:31 f9481f908cb7
+
+
+Intervalle MQTT 5.001477 s
+Intervalle MQTT 4.998911 s
+Grafana OK temperature (3/3)
+Grafana OK humidite (3/3)
+
+temperature humidite timestamp           source
+----------- -------- ---------           ------
+      24,10    78,31 31/12/2026 00:13:37 simulator-5d7cd8c46b-g6r46
+      26,22    49,45 31/12/2026 00:13:42 simulator-5d7cd8c46b-g6r46
+      27,17    48,15 31/12/2026 00:13:47 simulator-5d7cd8c46b-g6r46
+
+
+Intervalle MQTT 5.004895 s
+Intervalle MQTT 5.0021 s
+Grafana OK temperature (3/3)
+Grafana OK humidite (3/3)
